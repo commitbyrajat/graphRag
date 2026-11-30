@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: graphrag-api
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 500MB
+      file-size-threshold: 0B
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+
+# The application connects only to LightRAG. Model and storage settings live there.
+lightrag:
+  base-url: ${LIGHTRAG_BASE_URL:http://127.0.0.1:9621}
+  api-key: ${LIGHTRAG_API_KEY:}
+  connect-timeout: ${LIGHTRAG_CONNECT_TIMEOUT:10s}
+  read-timeout: ${LIGHTRAG_READ_TIMEOUT:900s}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha

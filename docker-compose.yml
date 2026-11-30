@@ -1,0 +1,220 @@
+name: graphrag-lightrag
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  lightrag:
+    image: ghcr.io/hkuds/lightrag:v1.5.8
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 2m
+    ports:
+      - "127.0.0.1:${LIGHTRAG_PORT:?Set LIGHTRAG_PORT in .env}:${LIGHTRAG_CONTAINER_PORT:?Set LIGHTRAG_CONTAINER_PORT in .env}"
+    environment:
+      HOST: ${LIGHTRAG_HOST:?Set LIGHTRAG_HOST in .env}
+      PORT: ${LIGHTRAG_CONTAINER_PORT:?Set LIGHTRAG_CONTAINER_PORT in .env}
+      # Avoid SIGILL in cryptography's OpenSSL ARM feature detection on this host.
+      OPENSSL_armcap: ${LIGHTRAG_OPENSSL_ARMCAP:?Set LIGHTRAG_OPENSSL_ARMCAP in .env}
+      WORKERS: ${LIGHTRAG_WORKERS:?Set LIGHTRAG_WORKERS in .env}
+      WORKSPACE: ${LIGHTRAG_WORKSPACE:?Set LIGHTRAG_WORKSPACE in .env}
+      WORKING_DIR: ${LIGHTRAG_WORKING_DIR:?Set LIGHTRAG_WORKING_DIR in .env}
+      INPUT_DIR: ${LIGHTRAG_INPUT_DIR:?Set LIGHTRAG_INPUT_DIR in .env}
+      PROMPT_DIR: ${LIGHTRAG_PROMPT_DIR:?Set LIGHTRAG_PROMPT_DIR in .env}
+      LOG_DIR: ${LIGHTRAG_LOG_DIR:?Set LIGHTRAG_LOG_DIR in .env}
+      XDG_CACHE_HOME: ${LIGHTRAG_XDG_CACHE_HOME:?Set LIGHTRAG_XDG_CACHE_HOME in .env}
+      PIP_CACHE_DIR: ${LIGHTRAG_PIP_CACHE_DIR:?Set LIGHTRAG_PIP_CACHE_DIR in .env}
+      UV_CACHE_DIR: ${LIGHTRAG_UV_CACHE_DIR:?Set LIGHTRAG_UV_CACHE_DIR in .env}
+      LOG_LEVEL: ${LIGHTRAG_LOG_LEVEL:?Set LIGHTRAG_LOG_LEVEL in .env}
+      LOG_MAX_BYTES: ${LIGHTRAG_LOG_MAX_BYTES:?Set LIGHTRAG_LOG_MAX_BYTES in .env}
+      LOG_BACKUP_COUNT: ${LIGHTRAG_LOG_BACKUP_COUNT:?Set LIGHTRAG_LOG_BACKUP_COUNT in .env}
+      LIGHTRAG_API_KEY: ${LIGHTRAG_API_KEY:?Set LIGHTRAG_API_KEY in .env}
+      AUTH_ACCOUNTS: ${LIGHTRAG_AUTH_ACCOUNTS:?Set LIGHTRAG_AUTH_ACCOUNTS in .env}
+      TOKEN_SECRET: ${TOKEN_SECRET:?Set TOKEN_SECRET in .env}
+      # Keep the OpenAI-emulation routes authenticated as well.
+      WHITELIST_PATHS: ${WHITELIST_PATHS:?Set WHITELIST_PATHS in .env}
+
+      # Existing LiteLLM aliases, not the underlying Ollama model names.
+      LLM_BINDING: ${LLM_BINDING:?Set LLM_BINDING in .env}
+      LLM_BINDING_HOST: ${LLM_BINDING_HOST:?Set LLM_BINDING_HOST in .env}
+      LLM_BINDING_API_KEY: ${LLM_BINDING_API_KEY:?Set LLM_BINDING_API_KEY in .env}
+      LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL in .env}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:?Set LLM_TIMEOUT in .env}
+      OPENAI_LLM_MAX_TOKENS: ${OPENAI_LLM_MAX_TOKENS:?Set OPENAI_LLM_MAX_TOKENS in .env}
+      OPENAI_LLM_TEMPERATURE: ${OPENAI_LLM_TEMPERATURE:?Set OPENAI_LLM_TEMPERATURE in .env}
+      MAX_ASYNC_LLM: ${MAX_ASYNC_LLM:?Set MAX_ASYNC_LLM in .env}
+      EXTRACT_MAX_ASYNC_LLM: ${EXTRACT_MAX_ASYNC_LLM:?Set EXTRACT_MAX_ASYNC_LLM in .env}
+      KEYWORD_MAX_ASYNC_LLM: ${KEYWORD_MAX_ASYNC_LLM:?Set KEYWORD_MAX_ASYNC_LLM in .env}
+      QUERY_MAX_ASYNC_LLM: ${QUERY_MAX_ASYNC_LLM:?Set QUERY_MAX_ASYNC_LLM in .env}
+      MAX_PARALLEL_INSERT: ${MAX_PARALLEL_INSERT:?Set MAX_PARALLEL_INSERT in .env}
+      CHUNK_SIZE: ${CHUNK_SIZE:?Set CHUNK_SIZE in .env}
+      CHUNK_OVERLAP_SIZE: ${CHUNK_OVERLAP_SIZE:?Set CHUNK_OVERLAP_SIZE in .env}
+      SUMMARY_LANGUAGE: ${SUMMARY_LANGUAGE:?Set SUMMARY_LANGUAGE in .env}
+      SUMMARY_CONTEXT_SIZE: ${SUMMARY_CONTEXT_SIZE:?Set SUMMARY_CONTEXT_SIZE in .env}
+      MAX_ENTITY_TOKENS: ${MAX_ENTITY_TOKENS:?Set MAX_ENTITY_TOKENS in .env}
+      MAX_RELATION_TOKENS: ${MAX_RELATION_TOKENS:?Set MAX_RELATION_TOKENS in .env}
+      MAX_TOTAL_TOKENS: ${MAX_TOTAL_TOKENS:?Set MAX_TOTAL_TOKENS in .env}
+      TOP_K: ${TOP_K:?Set TOP_K in .env}
+      CHUNK_TOP_K: ${CHUNK_TOP_K:?Set CHUNK_TOP_K in .env}
+
+      EMBEDDING_BINDING: ${EMBEDDING_BINDING:?Set EMBEDDING_BINDING in .env}
+      EMBEDDING_BINDING_HOST: ${EMBEDDING_BINDING_HOST:?Set EMBEDDING_BINDING_HOST in .env}
+      EMBEDDING_BINDING_API_KEY: ${EMBEDDING_BINDING_API_KEY:?Set EMBEDDING_BINDING_API_KEY in .env}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:?Set EMBEDDING_MODEL in .env}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:?Set EMBEDDING_DIM in .env}
+      EMBEDDING_TOKEN_LIMIT: ${EMBEDDING_TOKEN_LIMIT:?Set EMBEDDING_TOKEN_LIMIT in .env}
+      EMBEDDING_SEND_DIM: ${EMBEDDING_SEND_DIM:?Set EMBEDDING_SEND_DIM in .env}
+      EMBEDDING_USE_BASE64: ${EMBEDDING_USE_BASE64:?Set EMBEDDING_USE_BASE64 in .env}
+      EMBEDDING_TIMEOUT: ${EMBEDDING_TIMEOUT:?Set EMBEDDING_TIMEOUT in .env}
+      EMBEDDING_FUNC_MAX_ASYNC: ${EMBEDDING_FUNC_MAX_ASYNC:?Set EMBEDDING_FUNC_MAX_ASYNC in .env}
+      EMBEDDING_BATCH_NUM: ${EMBEDDING_BATCH_NUM:?Set EMBEDDING_BATCH_NUM in .env}
+      # Nomic retrieval task prefixes are applied by LightRAG.
+      EMBEDDING_ASYMMETRIC: ${EMBEDDING_ASYMMETRIC:?Set EMBEDDING_ASYMMETRIC in .env}
+      EMBEDDING_DOCUMENT_PREFIX: ${EMBEDDING_DOCUMENT_PREFIX:?Set EMBEDDING_DOCUMENT_PREFIX in .env}
+      EMBEDDING_QUERY_PREFIX: ${EMBEDDING_QUERY_PREFIX:?Set EMBEDDING_QUERY_PREFIX in .env}
+
+      RERANK_BINDING: ${RERANK_BINDING:?Set RERANK_BINDING in .env}
+      RERANK_BINDING_HOST: ${RERANK_BINDING_HOST:?Set RERANK_BINDING_HOST in .env}
+      RERANK_BINDING_API_KEY: ${RERANK_BINDING_API_KEY:?Set RERANK_BINDING_API_KEY in .env}
+      RERANK_MODEL: ${RERANK_MODEL:?Set RERANK_MODEL in .env}
+      RERANK_BY_DEFAULT: ${RERANK_BY_DEFAULT:?Set RERANK_BY_DEFAULT in .env}
+      RERANK_TIMEOUT: ${RERANK_TIMEOUT:?Set RERANK_TIMEOUT in .env}
+      MAX_ASYNC_RERANK: ${MAX_ASYNC_RERANK:?Set MAX_ASYNC_RERANK in .env}
+      RERANK_ENABLE_CHUNKING: ${RERANK_ENABLE_CHUNKING:?Set RERANK_ENABLE_CHUNKING in .env}
+      RERANK_MAX_TOKENS_PER_DOC: ${RERANK_MAX_TOKENS_PER_DOC:?Set RERANK_MAX_TOKENS_PER_DOC in .env}
+      MIN_RERANK_SCORE: ${MIN_RERANK_SCORE:?Set MIN_RERANK_SCORE in .env}
+
+      LIGHTRAG_GRAPH_STORAGE: ${LIGHTRAG_GRAPH_STORAGE:?Set LIGHTRAG_GRAPH_STORAGE in .env}
+      LIGHTRAG_VECTOR_STORAGE: ${LIGHTRAG_VECTOR_STORAGE:?Set LIGHTRAG_VECTOR_STORAGE in .env}
+      # These two stores still contain essential document text, cache, and status.
+      LIGHTRAG_KV_STORAGE: ${LIGHTRAG_KV_STORAGE:?Set LIGHTRAG_KV_STORAGE in .env}
+      LIGHTRAG_DOC_STATUS_STORAGE: ${LIGHTRAG_DOC_STATUS_STORAGE:?Set LIGHTRAG_DOC_STATUS_STORAGE in .env}
+      # Unique aliases avoid the existing stack's own "neo4j" DNS entry.
+      NEO4J_URI: ${NEO4J_URI:?Set NEO4J_URI in .env}
+      NEO4J_USERNAME: ${NEO4J_USERNAME:?Set NEO4J_USERNAME in .env}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in .env}
+      NEO4J_DATABASE: ${NEO4J_DATABASE:?Set NEO4J_DATABASE in .env}
+      NEO4J_MAX_CONNECTION_POOL_SIZE: ${NEO4J_MAX_CONNECTION_POOL_SIZE:?Set NEO4J_MAX_CONNECTION_POOL_SIZE in .env}
+      QDRANT_URL: ${QDRANT_URL:?Set QDRANT_URL in .env}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY in .env}
+    volumes:
+      - lightrag_storage:${LIGHTRAG_WORKING_DIR:?Set LIGHTRAG_WORKING_DIR in .env}
+      - lightrag_inputs:${LIGHTRAG_INPUT_DIR:?Set LIGHTRAG_INPUT_DIR in .env}
+      - lightrag_prompts:${LIGHTRAG_PROMPT_DIR:?Set LIGHTRAG_PROMPT_DIR in .env}
+      - lightrag_logs:${LIGHTRAG_LOG_DIR:?Set LIGHTRAG_LOG_DIR in .env}
+      - lightrag_cache:${LIGHTRAG_XDG_CACHE_HOME:?Set LIGHTRAG_XDG_CACHE_HOME in .env}
+      # /app/data/tiktoken stays in the image, which ships a populated cache.
+    networks:
+      - storage
+      - litellm
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PORT'] + '/health', timeout=5).close()"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    mem_limit: ${LIGHTRAG_MEMORY_LIMIT:?Set LIGHTRAG_MEMORY_LIMIT in .env}
+    logging: *logging
+
+  neo4j:
+    image: neo4j:5.26.33-community
+    restart: unless-stopped
+    stop_grace_period: 2m
+    environment:
+      NEO4J_AUTH: ${NEO4J_AUTH:?Set NEO4J_AUTH in .env}
+      # The matching APOC Core JAR is bundled in this pinned Neo4j image.
+      NEO4J_PLUGINS: ${NEO4J_PLUGINS:?Set NEO4J_PLUGINS in .env}
+      NEO4J_dbms_security_procedures_allowlist: ${NEO4J_PROCEDURES_ALLOWLIST:?Set NEO4J_PROCEDURES_ALLOWLIST in .env}
+      NEO4J_dbms_security_procedures_unrestricted: ${NEO4J_PROCEDURES_UNRESTRICTED:?Set NEO4J_PROCEDURES_UNRESTRICTED in .env}
+      NEO4J_initial_dbms_default__database: ${NEO4J_DATABASE:?Set NEO4J_DATABASE in .env}
+      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP_INITIAL_SIZE:?Set NEO4J_HEAP_INITIAL_SIZE in .env}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP_MAX_SIZE:?Set NEO4J_HEAP_MAX_SIZE in .env}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE_SIZE:?Set NEO4J_PAGECACHE_SIZE in .env}
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_plugins:/plugins
+      - neo4j_import:/var/lib/neo4j/import
+    networks:
+      storage:
+        aliases:
+          - graphrag-neo4j
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          cypher-shell -a bolt://127.0.0.1:7687 -u "$${NEO4J_AUTH%%/*}"
+          -p "$${NEO4J_AUTH#*/}" -d "$${NEO4J_initial_dbms_default__database}" 'RETURN 1;' >/dev/null 2>&1
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    mem_limit: ${NEO4J_MEMORY_LIMIT:?Set NEO4J_MEMORY_LIMIT in .env}
+    logging: *logging
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    restart: unless-stopped
+    stop_grace_period: 1m
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY in .env}
+      QDRANT__TELEMETRY_DISABLED: ${QDRANT_TELEMETRY_DISABLED:?Set QDRANT_TELEMETRY_DISABLED in .env}
+      QDRANT__LOG_LEVEL: ${QDRANT_LOG_LEVEL:?Set QDRANT_LOG_LEVEL in .env}
+      QDRANT__STORAGE__STORAGE_PATH: ${QDRANT_STORAGE_PATH:?Set QDRANT_STORAGE_PATH in .env}
+      QDRANT__STORAGE__SNAPSHOTS_PATH: ${QDRANT_SNAPSHOTS_PATH:?Set QDRANT_SNAPSHOTS_PATH in .env}
+    volumes:
+      - qdrant_storage:${QDRANT_STORAGE_PATH:?Set QDRANT_STORAGE_PATH in .env}
+      - qdrant_snapshots:${QDRANT_SNAPSHOTS_PATH:?Set QDRANT_SNAPSHOTS_PATH in .env}
+    networks:
+      storage:
+        aliases:
+          - graphrag-qdrant
+    # This image has bash but does not ship curl or wget.
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/6333;
+          printf 'GET /readyz HTTP/1.0\r\nHost: localhost\r\napi-key: %s\r\n\r\n' "$${QDRANT__SERVICE__API_KEY}" >&3;
+          IFS= read -r status <&3;
+          [[ "$$status" == *" 200 "* ]]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: ${QDRANT_MEMORY_LIMIT:?Set QDRANT_MEMORY_LIMIT in .env}
+    logging: *logging
+
+networks:
+  storage:
+    internal: true
+  litellm:
+    external: true
+    name: ${LITELLM_NETWORK:?Set LITELLM_NETWORK in .env}
+
+volumes:
+  lightrag_storage:
+  lightrag_inputs:
+  lightrag_prompts:
+  lightrag_logs:
+  lightrag_cache:
+  neo4j_data:
+  neo4j_logs:
+  neo4j_plugins:
+  neo4j_import:
+  qdrant_storage:
+  qdrant_snapshots:
