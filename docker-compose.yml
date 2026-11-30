@@ -9,6 +9,7 @@ x-logging: &logging
 services:
   lightrag:
     image: ghcr.io/hkuds/lightrag:v1.5.8
+    command: ["python", "/app/lightrag_runtime/start_lightrag.py"]
     restart: unless-stopped
     init: true
     stop_grace_period: 2m
@@ -19,6 +20,8 @@ services:
       PORT: ${LIGHTRAG_CONTAINER_PORT:?Set LIGHTRAG_CONTAINER_PORT in .env}
       # Avoid SIGILL in cryptography's OpenSSL ARM feature detection on this host.
       OPENSSL_armcap: ${LIGHTRAG_OPENSSL_ARMCAP:?Set LIGHTRAG_OPENSSL_ARMCAP in .env}
+      # Custom outgoing TLS toggle implemented by the mounted startup adapter.
+      LIGHTRAG_LITELLM_SSL_VERIFY: ${LIGHTRAG_LITELLM_SSL_VERIFY:?Set LIGHTRAG_LITELLM_SSL_VERIFY in .env}
       WORKERS: ${LIGHTRAG_WORKERS:?Set LIGHTRAG_WORKERS in .env}
       WORKSPACE: ${LIGHTRAG_WORKSPACE:?Set LIGHTRAG_WORKSPACE in .env}
       WORKING_DIR: ${LIGHTRAG_WORKING_DIR:?Set LIGHTRAG_WORKING_DIR in .env}
@@ -101,6 +104,12 @@ services:
       QDRANT_URL: ${QDRANT_URL:?Set QDRANT_URL in .env}
       QDRANT_API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY in .env}
     volumes:
+      - type: bind
+        source: ./docker/lightrag/start_lightrag.py
+        target: /app/lightrag_runtime/start_lightrag.py
+        read_only: true
+        bind:
+          create_host_path: false
       - lightrag_storage:${LIGHTRAG_WORKING_DIR:?Set LIGHTRAG_WORKING_DIR in .env}
       - lightrag_inputs:${LIGHTRAG_INPUT_DIR:?Set LIGHTRAG_INPUT_DIR in .env}
       - lightrag_prompts:${LIGHTRAG_PROMPT_DIR:?Set LIGHTRAG_PROMPT_DIR in .env}

@@ -7,8 +7,8 @@ processing, model calls, graph/vector storage, and indexing state.
 
 ## Run the Spring Boot API
 
-Use JDK 21 or newer and Maven 3.9+. Start the LightRAG stack as described below,
-then configure the Java application in a separate terminal:
+Use JDK 25 and Maven 3.9+. The Maven build targets Java 25. Start the LightRAG
+stack as described below, then configure the Java application in a separate terminal:
 
 ```bash
 export LIGHTRAG_BASE_URL=http://127.0.0.1:9621
@@ -255,6 +255,54 @@ LightRAG from resolving the existing stack's `neo4j` service by mistake.
 Start that stack first; Compose cannot manage readiness of external
 services. For remote access, put an authenticated TLS reverse proxy in front
 of LightRAG and retain API authentication.
+
+### TLS verification between LightRAG and LiteLLM
+
+The private `.env` and `.env.example` contain:
+
+```dotenv
+LIGHTRAG_LITELLM_SSL_VERIFY="false"
+```
+
+This is a **custom setting implemented by this repository's startup adapter**
+at `docker/lightrag/start_lightrag.py`. The pinned LightRAG v1.5.8 image has no
+native environment switch for outgoing model certificate verification; its
+[OpenAI client factory](https://github.com/HKUDS/LightRAG/blob/v1.5.8/lightrag/llm/openai.py)
+and [rerank client](https://github.com/HKUDS/LightRAG/blob/v1.5.8/lightrag/rerank.py)
+use different HTTP libraries. The adapter is mounted read-only and runs before
+the normal LightRAG server, preserving the image's existing privilege drop.
+
+With `false`, the adapter uses [HTTPX's `verify=False`](https://www.python-httpx.org/advanced/ssl/)
+for chat/embedding clients and [aiohttp's `ssl=False`](https://docs.aiohttp.org/en/stable/client_advanced.html#ssl-control-for-tcp-sockets)
+for reranking. It applies to the HTTPS origins configured in `LLM_BINDING_HOST`,
+`EMBEDDING_BINDING_HOST`, and `RERANK_BINDING_HOST`. Certificate and hostname
+verification are disabled for those origins. Other origins retain verification,
+and affected requests do not follow redirects. Set the value to `true` to restore
+normal TLS verification. The missing-variable default in the adapter is `true`.
+
+The current `http://litellm:4000` URLs use HTTP, so certificate verification does
+not apply. If you switch to an HTTPS LiteLLM endpoint, update `LITELLM_API_BASE`
+and `LITELLM_RERANK_URL`, or the individual binding hosts, in `.env`.
+This setting controls LightRAG's outgoing model connections; the Java client
+and the LightRAG server's incoming HTTPS configuration are separate.
+
+Apply changes by recreating the LightRAG service after its databases are running:
+
+```bash
+docker compose config --quiet
+docker compose up -d --no-deps --force-recreate --wait --wait-timeout 300 lightrag
+```
+
+The adapter is tested against the pinned v1.5.8 image. Recheck it when upgrading
+LightRAG or its HTTP libraries. Its self-signed TLS tests run entirely inside a
+temporary container without data volumes or external networking:
+
+```bash
+docker run --rm --network none --env OPENSSL_armcap=0 \
+  --mount "type=bind,source=$PWD/docker/lightrag,target=/app/lightrag_runtime,readonly" \
+  --entrypoint python ghcr.io/hkuds/lightrag:v1.5.8 \
+  /app/lightrag_runtime/test_tls.py
+```
 
 ## Observe LightRAG in the UI
 
