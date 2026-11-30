@@ -1,13 +1,10 @@
 package com.graph.io.client;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.graph.io.api.model.ApiError;
 import com.graph.io.api.model.IngestionResponse;
 import com.graph.io.api.model.KnowledgeQueryRequest;
 import com.graph.io.api.model.TextIngestionRequest;
 import com.graph.io.api.model.TextsIngestionRequest;
-import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.net.http.HttpTimeoutException;
 import java.util.function.Supplier;
@@ -22,6 +19,9 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class LightRagClient {
@@ -108,7 +108,7 @@ public class LightRagClient {
       JsonNode details = null;
       try {
         details = objectMapper.readTree(ex.getResponseBodyAsByteArray());
-      } catch (IOException ignored) {
+      } catch (JacksonException ignored) {
         // Do not expose a proxy's HTML page or raw transport diagnostics.
       }
       throw new LightRagException(

@@ -1,7 +1,5 @@
 package com.graph.io.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.graph.io.api.model.ApiError;
 import com.graph.io.api.model.BatchIngestionResponse;
 import com.graph.io.api.model.BatchIngestionResponse.FileResult;
@@ -14,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class DocumentService {

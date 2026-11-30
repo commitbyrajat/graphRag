@@ -1,6 +1,5 @@
 package com.graph.io.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.graph.io.api.model.KnowledgeQueryRequest;
 import com.graph.io.service.KnowledgeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 
 @RestController
 @RequestMapping(value = "/api/knowledge", produces = MediaType.APPLICATION_JSON_VALUE)

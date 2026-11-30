@@ -1,9 +1,9 @@
 package com.graph.io.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.graph.io.api.model.KnowledgeQueryRequest;
 import com.graph.io.client.LightRagClient;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
 
 @Service
 public class KnowledgeService {

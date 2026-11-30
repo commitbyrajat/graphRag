@@ -7,6 +7,7 @@ processing, model calls, graph/vector storage, and indexing state.
 
 ## Run the Spring Boot API
 
+The application uses Spring Boot 4.2.0, Jackson 3, and Springdoc 3.2.1.
 Use JDK 25 and Maven 3.9+. The Maven build targets Java 25. Start the LightRAG
 stack as described below, then configure the Java application in a separate terminal:
 

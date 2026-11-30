@@ -1,6 +1,5 @@
 package com.graph.io.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.graph.io.api.model.BatchIngestionResponse;
 import com.graph.io.api.model.IngestionResponse;
 import com.graph.io.api.model.TextIngestionRequest;
@@ -26,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import tools.jackson.databind.JsonNode;
 
 @RestController
 @RequestMapping(value = "/api/documents", produces = MediaType.APPLICATION_JSON_VALUE)
